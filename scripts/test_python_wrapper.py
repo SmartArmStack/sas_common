@@ -62,8 +62,6 @@ def main():
         rclcpp_shutdown()
     except KeyboardInterrupt:
         print("Interrupted by user")
-    except Exception as e:
-        print("Unhandled excepts", e)
 
 if __name__ == '__main__':
     main()

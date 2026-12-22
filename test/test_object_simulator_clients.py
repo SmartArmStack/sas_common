@@ -21,6 +21,7 @@ side with plain rclpy counterparts: pose topics (geometry_msgs/PoseStamped)
 and Trigger services (std_srvs/srv/Trigger).
 """
 
+import threading
 import time
 
 import numpy as np
@@ -28,13 +29,15 @@ import pytest
 import rclpy
 from dqrobotics import DQ, vec8
 from geometry_msgs.msg import PoseStamped
-from rclpy.executors import ExternalShutdownException
+from rclpy.executors import ExternalShutdownException, SingleThreadedExecutor
 from rclpy.node import Node
 from rclpy.utilities import ok, try_shutdown
+from std_srvs.srv import Trigger
 
 from sas_common import (
     ObjectClient,
     ObjectClientManager,
+    SimulatorClient,
     rclcpp_init,
     rclcpp_Node,
     rclcpp_shutdown,
@@ -171,3 +174,63 @@ def test_object_client_manager(rclpy_context):
     assert mgr.size() == 1
 
 
+def test_object_client_default_prefix_is_the_node_name(rclpy_context):
+    cpp_node = rclcpp_Node("sas_common_cpp_node_default")
+    recorder = PoseRecorder("sas_common_cpp_node_default")
+    client = ObjectClient(cpp_node)
+    assert client.get_topic_prefix() == "sas_common_cpp_node_default"
+
+    def delivered():
+        client.send_pose(pose_dq(1.0, 2.0, 3.0))
+        return len(recorder.received) > 0
+
+    assert _wait_until(delivered, cpp_node, recorder)
+
+
+class FakeSimulator(Node):
+    """rclpy counterpart that answers <prefix>/start_simulation and <prefix>/stop_simulation."""
+
+    def __init__(self, prefix):
+        super().__init__(node_name="fake_simulator")
+        self.calls = []
+        self.succeeds = True
+        self.create_service(Trigger, f"{prefix}/start_simulation", self._answer("start"))
+        self.create_service(Trigger, f"{prefix}/stop_simulation", self._answer("stop"))
+
+    def _answer(self, name):
+        def callback(_request, response):
+            self.calls.append(name)
+            response.success = self.succeeds
+            return response
+        return callback
+
+
+def test_simulator_client(rclpy_context):
+    cpp_node = rclcpp_Node("sas_common_cpp_node_simulator")
+    client = SimulatorClient(cpp_node, "test_simulator")
+    assert client.get_topic_prefix() == "test_simulator"
+    assert not client.is_enabled()
+    assert client.start_simulation() is False, "There is no simulator yet"
+
+    # In another thread of this process, which only gets to answer if the client does not block it.
+    simulator = FakeSimulator("test_simulator")
+    executor = SingleThreadedExecutor()
+    executor.add_node(simulator)
+    thread = threading.Thread(target=executor.spin, daemon=True)
+    thread.start()
+    try:
+        deadline = time.monotonic() + TIMEOUT
+        while not client.is_enabled() and time.monotonic() < deadline:
+            time.sleep(0.005)
+        assert client.is_enabled()
+        assert client.start_simulation() is True
+        assert client.stop_simulation() is True
+        assert simulator.calls == ["start", "stop"]
+
+        simulator.succeeds = False
+        assert client.start_simulation() is False
+        assert client.stop_simulation() is False
+        assert simulator.calls == ["start", "stop", "start", "stop"]
+    finally:
+        executor.shutdown()
+        thread.join(TIMEOUT)

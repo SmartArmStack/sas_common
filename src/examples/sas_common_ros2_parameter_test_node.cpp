@@ -101,6 +101,7 @@ int main(int argc, char** argv)
             node->get_logger(),
             "Do not run this example directly, use the launch file 'sas_common_ros2_parameter_test_launch.py'.");
         RCLCPP_ERROR_STREAM_ONCE(node->get_logger(), "::Exception::" << e.what());
+        return 1;
     }
 
     return 0;

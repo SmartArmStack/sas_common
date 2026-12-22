@@ -65,6 +65,7 @@ int main(int argc, char** argv)
     catch (const std::exception& e)
     {
         RCLCPP_ERROR_STREAM_ONCE(node->get_logger(), "::Exception::" << e.what());
+        return 1;
     }
 
     return 0;
