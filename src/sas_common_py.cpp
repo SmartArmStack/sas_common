@@ -57,8 +57,12 @@ PYBIND11_MODULE(_sas_common, m)
         .def(py::init<const std::shared_ptr<rclcpp::Node>&, const std::string&>(), py::arg("node"),
              py::arg("topic_prefix") = "GET_FROM_NODE",
              "Construct a SimulatorClient bound to the provided node and topic/service prefix.")
-        .def("start_simulation", &SC::start_simulation, "Call the start_simulation service; returns True on success.")
-        .def("stop_simulation", &SC::stop_simulation, "Call the stop_simulation service; returns True on success.")
+        .def("start_simulation", &SC::start_simulation, py::call_guard<py::gil_scoped_release>(),
+             "Call the start_simulation service and wait for its answer; returns True on success, and False otherwise, "
+             "also if there is no server.")
+        .def("stop_simulation", &SC::stop_simulation, py::call_guard<py::gil_scoped_release>(),
+             "Call the stop_simulation service and wait for its answer; returns True on success, and False otherwise, "
+             "also if there is no server.")
         .def("is_enabled", &SC::is_enabled, "Returns true if the SimulatorClient is enabled.")
         .def("get_topic_prefix", &SC::get_topic_prefix, "Return the topic/service prefix configured for this client.");
 
@@ -71,7 +75,9 @@ PYBIND11_MODULE(_sas_common, m)
         .def(
             "get_client", [](OCM& self, const std::string& name) -> OC& { return self.get_client(name); },
             py::arg("name"), py::return_value_policy::reference_internal,
-            "Return a reference to the managed ObjectClient named `name`.")
+            "Return a reference to the managed ObjectClient named `name`. Do not use it after that client is removed "
+            "or "
+            "replaced.")
         .def("has_client", &OCM::has_client, py::arg("name"), "Return True if a client with the given name exists.")
         .def("get_client_names", &OCM::get_client_names, "Return a list of all managed client names.")
         .def("size", &OCM::size, "Return the number of managed clients.")

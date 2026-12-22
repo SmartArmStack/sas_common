@@ -69,9 +69,11 @@ public:
      * @brief Call the start simulation service.
      *
      * Invokes the configured start service and returns true if the call
-     * succeeded and the service responded positively.
+     * succeeded and the service responded positively. Waits for the answer
+     * of the server.
      *
-     * @return true on successful start, false otherwise.
+     * @return true on successful start, false otherwise. Also false if there
+     *         is no server, see is_enabled().
      */
     bool start_simulation();
 
@@ -79,16 +81,18 @@ public:
      * @brief Call the stop simulation service.
      *
      * Invokes the configured stop service and returns true if the call
-     * succeeded and the service responded positively.
+     * succeeded and the service responded positively. Waits for the answer
+     * of the server.
      *
-     * @return true on successful stop, false otherwise.
+     * @return true on successful stop, false otherwise. Also false if there
+     *         is no server, see is_enabled().
      */
     bool stop_simulation();
 
     /**
      * @brief Query whether the client is enabled.
      *
-     * @return true if enabled, false otherwise.
+     * @return true if there is a server for both services, false otherwise.
      */
     bool is_enabled() const;
 

@@ -85,7 +85,7 @@ public:
      * @brief Get a reference to an existing ObjectClient.
      *
      * @param name Name of the client.
-     * @return ObjectClient& Reference to the managed client.
+     * @return ObjectClient& Reference to the managed client, valid until it is removed or replaced.
      * @throws std::runtime_error if no client with the given name exists.
      */
     ObjectClient& get_client(const std::string& name);
@@ -94,7 +94,7 @@ public:
      * @brief Get a const reference to an existing ObjectClient.
      *
      * @param name Name of the client.
-     * @return const ObjectClient& Reference to the managed client.
+     * @return const ObjectClient& Reference to the managed client, valid until it is removed or replaced.
      * @throws std::runtime_error if no client with the given name exists.
      */
     const ObjectClient& get_client(const std::string& name) const;

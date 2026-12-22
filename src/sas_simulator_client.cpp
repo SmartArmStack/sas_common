@@ -33,6 +33,26 @@
 namespace sas
 {
 
+namespace
+{
+
+/**
+ * @brief Call the service and wait for its answer.
+ * @return true if the server reports success, and false otherwise, also when there is no server.
+ */
+bool call(const std::shared_ptr<rclcpp::Node>& node,
+          const std::shared_ptr<rclcpp::Client<std_srvs::srv::Trigger>>& service_client)
+{
+    // A request that no server receives is never answered.
+    if (!service_client->service_is_ready())
+        return false;
+    auto result = service_client->async_send_request(std::make_shared<std_srvs::srv::Trigger::Request>());
+    return rclcpp::spin_until_future_complete(node, result) == rclcpp::FutureReturnCode::SUCCESS &&
+           result.get()->success;
+}
+
+}  // namespace
+
 SimulatorClient::SimulatorClient(const std::shared_ptr<rclcpp::Node>& node, const std::string topic_prefix)
     : sas::Object("sas::SimulatorClient"),
       node_(node),
@@ -47,16 +67,12 @@ SimulatorClient::SimulatorClient(const std::shared_ptr<rclcpp::Node>& node, cons
 
 bool SimulatorClient::start_simulation()
 {
-    auto request = std::make_shared<std_srvs::srv::Trigger::Request>();
-    auto result = service_client_start_simulation_->async_send_request(request);
-    return (rclcpp::spin_until_future_complete(node_, result) == rclcpp::FutureReturnCode::SUCCESS);
+    return call(node_, service_client_start_simulation_);
 }
 
 bool SimulatorClient::stop_simulation()
 {
-    auto request = std::make_shared<std_srvs::srv::Trigger::Request>();
-    auto result = service_client_stop_simulation_->async_send_request(request);
-    return (rclcpp::spin_until_future_complete(node_, result) == rclcpp::FutureReturnCode::SUCCESS);
+    return call(node_, service_client_stop_simulation_);
 }
 
 bool SimulatorClient::is_enabled() const
