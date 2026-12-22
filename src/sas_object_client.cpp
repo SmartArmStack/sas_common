@@ -47,10 +47,10 @@ ObjectClient::ObjectClient(const std::shared_ptr<rclcpp::Node>& node, const std:
 {
     RCLCPP_INFO_STREAM(node_->get_logger(), "::Initializing ObjectClient with prefix " + topic_prefix_);
 
-    publisher_pose_ = node->create_publisher<geometry_msgs::msg::PoseStamped>(topic_prefix + "/set/pose", 1);
+    publisher_pose_ = node->create_publisher<geometry_msgs::msg::PoseStamped>(topic_prefix_ + "/set/pose", 1);
 
     subscriber_pose_ = node->create_subscription<geometry_msgs::msg::PoseStamped>(
-        topic_prefix + "/get/pose", 1, std::bind(&ObjectClient::_callback_pose, this, _1));
+        topic_prefix_ + "/get/pose", 1, std::bind(&ObjectClient::_callback_pose, this, _1));
 }
 
 void ObjectClient::send_pose(const DQ& pose) const
