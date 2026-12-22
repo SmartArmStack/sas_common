@@ -24,18 +24,18 @@ ros2 run sas_common sas_object_test_node
 
 #### Parameters
 
-All eight parameters are optional — an absent vector parameter defaults to an empty list.
+All eight parameters are mandatory: `sas::get_ros_parameter` throws if a parameter is missing. An empty list has to be given as `["EMPTY_LIST"]`.
 
 | Parameter | Type | Mandatory / Optional | Default | Purpose |
 |---|---|---|---|---|
-| `empty_string_vector` | string array | Optional | `[]` (empty) | Exercises the `["EMPTY_LIST"]` marker for an empty string vector |
-| `empty_integer_vector` | integer array | Optional | `[]` (empty) | Exercises the `["EMPTY_LIST"]` marker for an empty integer vector |
-| `empty_double_vector` | double array | Optional | `[]` (empty) | Exercises the `["EMPTY_LIST"]` marker for an empty double vector |
-| `empty_bool_vector` | boolean array | Optional | `[]` (empty) | Exercises the `["EMPTY_LIST"]` marker for an empty boolean vector |
-| `string_vector` | string array | Optional | `[]` (empty) | A non-empty string vector to test parsing |
-| `integer_vector` | integer array | Optional | `[]` (empty) | A non-empty integer vector to test parsing |
-| `double_vector` | double array | Optional | `[]` (empty) | A non-empty double vector to test parsing |
-| `bool_vector` | boolean array | Optional | `[]` (empty) | A non-empty boolean vector to test parsing |
+| `empty_string_vector` | string array | **Mandatory** | none — must be provided | Exercises the `["EMPTY_LIST"]` marker for an empty string vector |
+| `empty_integer_vector` | integer array | **Mandatory** | none — must be provided | Exercises the `["EMPTY_LIST"]` marker for an empty integer vector |
+| `empty_double_vector` | double array | **Mandatory** | none — must be provided | Exercises the `["EMPTY_LIST"]` marker for an empty double vector |
+| `empty_bool_vector` | boolean array | **Mandatory** | none — must be provided | Exercises the `["EMPTY_LIST"]` marker for an empty boolean vector |
+| `string_vector` | string array | **Mandatory** | none — must be provided | A non-empty string vector to test parsing |
+| `integer_vector` | integer array | **Mandatory** | none — must be provided | A non-empty integer vector to test parsing |
+| `double_vector` | double array | **Mandatory** | none — must be provided | A non-empty double vector to test parsing |
+| `bool_vector` | boolean array | **Mandatory** | none — must be provided | A non-empty boolean vector to test parsing |
 
 #### Sample launch
 

@@ -7,8 +7,7 @@
 #
 # Demonstrates the behaviour of `sas::get_ros_parameter`, including the
 # package-specific handling of empty lists encoded as `["EMPTY_LIST"]`.
-# All eight parameters are optional: an absent vector parameter defaults to an
-# empty list.
+# All eight parameters are mandatory.
 sas_common_ros2_parameter_test:
   ros__parameters:
     empty_string_vector:
