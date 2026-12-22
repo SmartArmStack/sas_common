@@ -125,7 +125,7 @@ class ListParametersTest : public ParametersTest
 {
 };
 using ElementTypes = testing::Types<std::string, int64_t, double, bool>;
-TYPED_TEST_SUITE(ListParametersTest, ElementTypes);
+TYPED_TEST_SUITE(ListParametersTest, ElementTypes, );  // The comma avoids a warning about the variadic macro
 
 TYPED_TEST(ListParametersTest, ReadsLists)
 {
