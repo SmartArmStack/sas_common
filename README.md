@@ -67,13 +67,17 @@ This Python script tests the `pybind11` Python bindings provided by the package.
 ros2 run sas_common test_python_wrapper.py
 ```
 
+### test_object_client_manager_wrapper.py
+
+This Python script adds, finds and removes clients with the Python bindings of `sas::ObjectClientManager`.
+
+```bash
+ros2 run sas_common test_object_client_manager_wrapper.py
+```
+
 ## Launch Files
 
 The launch file(s) are located in the `launch/` directory. 
-
-```bash
-docker run --rm murilomarinho/sas:jazzy bash -c "ros2 launch sas_common sas_common_ros2_parameter_test_launch.py"
-```
 
 ### sas_common_ros2_parameter_test_launch.py
 
