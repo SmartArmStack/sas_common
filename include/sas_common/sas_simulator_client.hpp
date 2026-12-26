@@ -47,7 +47,7 @@ class SimulatorClient : private sas::Object
 private:
     std::shared_ptr<rclcpp::Node> node_;
 
-    std::atomic_bool enabled_;
+    [[maybe_unused]] std::atomic_bool enabled_{};  // Not used. Kept, so that the size of the class stays the same.
     std::string topic_prefix_;
 
     std::shared_ptr<rclcpp::Client<std_srvs::srv::Trigger>> service_client_start_simulation_;
@@ -63,7 +63,7 @@ public:
      * @param node Shared pointer to the rclcpp::Node used for ROS communications.
      * @param topic_prefix Topic/service prefix used to build service names. Defaults to "GET_FROM_NODE".
      */
-    SimulatorClient(const std::shared_ptr<rclcpp::Node>& node, const std::string topic_prefix = "GET_FROM_NODE");
+    SimulatorClient(const std::shared_ptr<rclcpp::Node>& node, std::string topic_prefix = "GET_FROM_NODE");
 
     /**
      * @brief Call the start simulation service.
@@ -94,14 +94,14 @@ public:
      *
      * @return true if there is a server for both services, false otherwise.
      */
-    bool is_enabled() const;
+    [[nodiscard]] bool is_enabled() const;
 
     /**
      * @brief Get the configured topic/service prefix.
      *
      * @return std::string The topic/service prefix used by this client.
      */
-    std::string get_topic_prefix() const;
+    [[nodiscard]] std::string get_topic_prefix() const;
 };
 
 }  // namespace sas

@@ -41,7 +41,7 @@ namespace
 constexpr int MAX_SPINS = 400;
 constexpr auto SPIN_PERIOD = std::chrono::milliseconds(5);
 
-void spin_until(rclcpp::Node::SharedPtr node, const std::function<bool()>& predicate)
+void spin_until(const rclcpp::Node::SharedPtr& node, const std::function<bool()>& predicate)
 {
     for (int i = 0; i < MAX_SPINS && !predicate(); ++i)
     {
@@ -73,7 +73,7 @@ TEST(ObjectServerTest, RoundTripWithClient)
     sas::ObjectClient client(node, "gtest_object");
 
     EXPECT_EQ(server.get_topic_prefix(), "gtest_object");
-    EXPECT_THROW(server.get_target_pose(), std::runtime_error);
+    EXPECT_THROW(static_cast<void>(server.get_target_pose()), std::runtime_error);
 
     client.send_pose(pure_translation_dq(1.0, 2.0, 3.0));
     bool target_received = false;
@@ -83,7 +83,7 @@ TEST(ObjectServerTest, RoundTripWithClient)
                    try
                    {
                        target_received = true;
-                       server.get_target_pose();
+                       static_cast<void>(server.get_target_pose());
                    }
                    catch (const std::runtime_error&)
                    {
@@ -103,7 +103,7 @@ TEST(ObjectServerTest, RoundTripWithClient)
                    try
                    {
                        pose_received = true;
-                       client.get_pose();
+                       static_cast<void>(client.get_pose());
                    }
                    catch (const std::runtime_error&)
                    {

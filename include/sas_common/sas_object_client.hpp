@@ -34,6 +34,7 @@
 #include <geometry_msgs/msg/pose_stamped.hpp>
 #include <sas_core/sas_object.hpp>
 
+// NOLINTNEXTLINE(google-build-using-namespace): code that includes this header relies on it.
 using namespace DQ_robotics;
 
 namespace sas
@@ -53,7 +54,7 @@ class ObjectClient : private sas::Object
 private:
     std::shared_ptr<rclcpp::Node> node_;
 
-    std::atomic_bool enabled_;
+    [[maybe_unused]] std::atomic_bool enabled_{};  // Not used. Kept, so that the size of the class stays the same.
     std::string topic_prefix_;
 
     rclcpp::Subscription<geometry_msgs::msg::PoseStamped>::SharedPtr subscriber_pose_;
@@ -72,7 +73,7 @@ public:
      * @param node Shared pointer to the rclcpp::Node used for ROS communications.
      * @param topic_prefix Topic prefix used for publisher/subscriber names. Defaults to "GET_FROM_NODE".
      */
-    ObjectClient(const std::shared_ptr<rclcpp::Node>& node, const std::string topic_prefix = "GET_FROM_NODE");
+    ObjectClient(const std::shared_ptr<rclcpp::Node>& node, std::string topic_prefix = "GET_FROM_NODE");
 
     /**
      * @brief Publish the provided pose to the configured topic.
@@ -89,21 +90,21 @@ public:
      * @return DQ The last pose received via the subscription.
      * @throws std::runtime_error if no pose has been received (client uninitialized).
      */
-    DQ get_pose() const;
+    [[nodiscard]] DQ get_pose() const;
 
     /**
      * @brief Query whether the client is enabled.
      *
      * @return true if enabled, false otherwise.
      */
-    bool is_enabled() const;
+    [[nodiscard]] bool is_enabled() const;
 
     /**
      * @brief Get the configured topic prefix.
      *
      * @return std::string The topic prefix used by this client.
      */
-    std::string get_topic_prefix() const;
+    [[nodiscard]] std::string get_topic_prefix() const;
 };
 
 }  // namespace sas

@@ -53,6 +53,8 @@ bool call(const std::shared_ptr<rclcpp::Node>& node,
 
 }  // namespace
 
+// By value, so that programs built with earlier versions still find it.
+// NOLINTNEXTLINE(performance-unnecessary-value-param)
 SimulatorClient::SimulatorClient(const std::shared_ptr<rclcpp::Node>& node, const std::string topic_prefix)
     : sas::Object("sas::SimulatorClient"),
       node_(node),
