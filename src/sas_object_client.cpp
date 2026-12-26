@@ -29,7 +29,6 @@
 
 #include <sas_common/sas_object_client.hpp>
 #include <sas_conversions/sas_conversions.hpp>
-using std::placeholders::_1;
 
 namespace sas
 {
@@ -39,6 +38,8 @@ void ObjectClient::_callback_pose(const geometry_msgs::msg::PoseStamped& msg)
     pose_ = geometry_msgs_pose_stamped_to_dq(msg);
 }
 
+// By value, so that programs built with earlier versions still find it.
+// NOLINTNEXTLINE(performance-unnecessary-value-param)
 ObjectClient::ObjectClient(const std::shared_ptr<rclcpp::Node>& node, const std::string topic_prefix)
     : sas::Object("sas::ObjectClient"),
       node_(node),
@@ -50,7 +51,7 @@ ObjectClient::ObjectClient(const std::shared_ptr<rclcpp::Node>& node, const std:
     publisher_pose_ = node->create_publisher<geometry_msgs::msg::PoseStamped>(topic_prefix_ + "/set/pose", 1);
 
     subscriber_pose_ = node->create_subscription<geometry_msgs::msg::PoseStamped>(
-        topic_prefix_ + "/get/pose", 1, std::bind(&ObjectClient::_callback_pose, this, _1));
+        topic_prefix_ + "/get/pose", 1, [this](const geometry_msgs::msg::PoseStamped& msg) { _callback_pose(msg); });
 }
 
 void ObjectClient::send_pose(const DQ& pose) const
@@ -62,8 +63,7 @@ DQ ObjectClient::get_pose() const
 {
     if (is_enabled())
         return pose_;
-    else
-        throw std::runtime_error(topic_prefix_ + "::ObjectClient::get_pose()::trying to get pose but uninitialized.");
+    throw std::runtime_error(topic_prefix_ + "::ObjectClient::get_pose()::trying to get pose but uninitialized.");
 }
 
 bool ObjectClient::is_enabled() const

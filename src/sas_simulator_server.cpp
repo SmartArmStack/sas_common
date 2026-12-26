@@ -30,11 +30,11 @@
 #include <sas_common/sas_simulator_server.hpp>
 #include <rclcpp/executor.hpp>
 
-using namespace std::placeholders;
-
 namespace sas
 {
 
+// By value, so that programs built with earlier versions still find it.
+// NOLINTNEXTLINE(performance-unnecessary-value-param)
 SimulatorServer::SimulatorServer(const std::shared_ptr<rclcpp::Node>& node, const std::string topic_prefix)
     : sas::Object("sas::SimulatorServer"),
       node_(node),
@@ -43,14 +43,18 @@ SimulatorServer::SimulatorServer(const std::shared_ptr<rclcpp::Node>& node, cons
     RCLCPP_INFO_STREAM(node_->get_logger(), "::Initializing SimulatorServer with prefix " + topic_prefix_);
 
     service_server_start_simulation_ = node_->create_service<std_srvs::srv::Trigger>(
-        topic_prefix_ + "/start_simulation", std::bind(&SimulatorServer::start_simulation_callback_ros_, this, _1, _2));
+        topic_prefix_ + "/start_simulation",
+        [this](const std_srvs::srv::Trigger::Request::SharedPtr& req,
+               const std_srvs::srv::Trigger::Response::SharedPtr& resp) { start_simulation_callback_ros_(req, resp); });
 
     service_server_stop_simulation_ = node_->create_service<std_srvs::srv::Trigger>(
-        topic_prefix_ + "/stop_simulation", std::bind(&SimulatorServer::stop_simulation_callback_ros_, this, _1, _2));
+        topic_prefix_ + "/stop_simulation",
+        [this](const std_srvs::srv::Trigger::Request::SharedPtr& req,
+               const std_srvs::srv::Trigger::Response::SharedPtr& resp) { stop_simulation_callback_ros_(req, resp); });
 }
 
-void SimulatorServer::start_simulation_callback_ros_(const std::shared_ptr<std_srvs::srv::Trigger::Request>,
-                                                     std::shared_ptr<std_srvs::srv::Trigger::Response> resp)
+void SimulatorServer::start_simulation_callback_ros_(const std::shared_ptr<std_srvs::srv::Trigger::Request>& /*req*/,
+                                                     const std::shared_ptr<std_srvs::srv::Trigger::Response>& resp)
 {
     if (!is_enabled())
         return;
@@ -58,8 +62,8 @@ void SimulatorServer::start_simulation_callback_ros_(const std::shared_ptr<std_s
     resp->success = true;
 }
 
-void SimulatorServer::stop_simulation_callback_ros_(const std::shared_ptr<std_srvs::srv::Trigger::Request>,
-                                                    std::shared_ptr<std_srvs::srv::Trigger::Response> resp)
+void SimulatorServer::stop_simulation_callback_ros_(const std::shared_ptr<std_srvs::srv::Trigger::Request>& /*req*/,
+                                                    const std::shared_ptr<std_srvs::srv::Trigger::Response>& resp)
 {
     if (!is_enabled())
         return;

@@ -140,14 +140,12 @@ void get_ros_parameter(std::shared_ptr<rclcpp::Node>& node, const std::string& p
             v = std::vector<T>();
             return;
         }
-        else
+
+        if constexpr (not std::is_same_v<T, std::string>)
         {
-            if constexpr (not std::is_same_v<T, std::string>)
-            {
-                throw std::runtime_error("::Was this list, " + parameter_name +
-                                         ", supposed to be empty? \n "
-                                         "It should be a list such as list:[\"EMPTY_LIST\"].");
-            }
+            throw std::runtime_error("::Was this list, " + parameter_name +
+                                     ", supposed to be empty? \n "
+                                     "It should be a list such as list:[\"EMPTY_LIST\"].");
         }
     }
     if (!node->get_parameter(parameter_name, v))

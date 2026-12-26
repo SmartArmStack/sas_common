@@ -26,7 +26,9 @@
 #include <sas_common/sas_object_client.hpp>
 #include <sas_common/sas_object_server.hpp>
 
-#include <signal.h>
+#include <csignal>
+// The signal handler can only reach a global variable.
+// NOLINTNEXTLINE(cppcoreguidelines-avoid-non-const-global-variables)
 static std::atomic_bool kill_this_process(false);
 void sig_int_handler(int)
 {
@@ -46,9 +48,9 @@ int main(int argc, char** argv)
     try
     {
         auto object_client = sas::ObjectClient(node);
-        object_client.is_enabled();
+        static_cast<void>(object_client.is_enabled());
         auto object_server = sas::ObjectServer(node);
-        object_server.is_enabled();
+        static_cast<void>(object_server.is_enabled());
     }
     catch (const std::exception& e)
     {

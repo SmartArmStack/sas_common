@@ -25,7 +25,9 @@
 #include <rclcpp/rclcpp.hpp>
 #include <sas_common/sas_common.hpp>
 
-#include <signal.h>
+#include <csignal>
+// The signal handler can only reach a global variable.
+// NOLINTNEXTLINE(cppcoreguidelines-avoid-non-const-global-variables)
 static std::atomic_bool kill_this_process(false);
 void sig_int_handler(int)
 {
@@ -36,7 +38,7 @@ template <typename T>
 void print_vector(const std::string& parameter_name, const std::vector<T>& v)
 {
     std::cout << parameter_name << ":";
-    if (v.size() == 0)
+    if (v.empty())
     {
         std::cout << "EMPTY_VECTOR" << std::endl;
     }
